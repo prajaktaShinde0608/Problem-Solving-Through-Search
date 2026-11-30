@@ -1,0 +1,1263 @@
+---Disk Space Usage
+
+
+#!/bin/bash
+
+while true
+do
+    echo "1. Total Space"
+    echo "2. Used Space"
+    echo "3. Available Space"
+    echo "4. Usage Percentage"
+    echo "5. Exit"
+
+    read -p "Enter your choice: " ch
+
+    case $ch in
+
+    1)
+        df -h --output=size
+        ;;
+
+    2)
+        df -h --output=used
+        ;;
+
+    3)
+        df -h --output=avail
+        ;;
+
+    4)
+        df -h --output=pcent
+        ;;
+
+    5)
+        exit
+        ;;
+
+    *)
+        echo "Invalid choice"
+        ;;
+
+    esac
+done
+==================================
+File and Directory Commands
+
+
+
+#!/bin/bash
+
+while true
+do
+    echo ""
+    echo "===== FILE AND DIRECTORY COMMANDS ====="
+    echo "1. Create File"
+    echo "2. Find File"
+    echo "3. Create Directory"
+    echo "4. Find Directory"
+    echo "5. Change Permission"
+    echo "6. Copy Files by Extension"
+    echo "7. Move Files by Extension"
+    echo "8. Display File Type"
+    echo "9. Compress File"
+    echo "10. Archive Directory"
+    echo "11. Exit"
+
+    read -p "Enter choice: " ch
+
+    case $ch in
+
+    1)
+        read -p "Enter file name: " f
+        touch "$f"
+        echo "File created"
+        ;;
+
+    2)
+        read -p "Enter file name: " f
+        find . -name "$f"
+        ;;
+
+    3)
+        read -p "Enter directory name: " d
+        mkdir -p "$d"
+        echo "Directory created"
+        ;;
+
+    4)
+        read -p "Enter directory name: " d
+        find . -type d -name "$d"
+        ;;
+
+    5)
+        read -p "Enter file name: " f
+        echo "1. Read"
+        echo "2. Write"
+        echo "3. Execute"
+        echo "4. All permissions"
+        read -p "Enter choice: " p
+
+        case $p in
+            1) chmod u+r "$f" ;;
+            2) chmod u+w "$f" ;;
+            3) chmod u+x "$f" ;;
+            4) chmod u+rwx "$f" ;;
+            *) echo "Invalid choice" ;;
+        esac
+
+        ls -l "$f"
+        ;;
+
+    6)
+        read -p "Enter extension: " ext
+        read -p "Enter destination directory: " d
+        cp *."$ext" "$d"/
+        echo "Files copied"
+        ;;
+
+    7)
+        read -p "Enter extension: " ext
+        read -p "Enter destination directory: " d
+        mv *."$ext" "$d"/
+        echo "Files moved"
+        ;;
+
+    8)
+        read -p "Enter file name: " f
+        file "$f"
+        ;;
+
+    9)
+        read -p "Enter file name: " f
+        gzip "$f"
+        echo "File compressed"
+        ;;
+
+    10)
+        read -p "Enter directory name: " d
+        tar -cvf "$d.tar" "$d"
+        echo "Directory archived"
+        ;;
+
+    11)
+        exit
+        ;;
+
+    *)
+        echo "Invalid choice"
+        ;;
+
+    esac
+done
+
+
+======================================
+
+-----------File System Permissions
+
+
+#!/bin/bash
+
+while true
+do
+    echo ""
+    echo "===== FILE PERMISSION MENU ====="
+    echo "1. Check Permission"
+    echo "2. Add Read Permission"
+    echo "3. Add Write Permission"
+    echo "4. Add Execute Permission"
+    echo "5. Add All Permissions"
+    echo "6. Change Owner"
+    echo "7. Exit"
+
+    read -p "Enter choice: " ch
+
+    case $ch in
+
+    1)
+        read -p "Enter file name: " f
+        ls -l "$f"
+        ;;
+
+    2)
+        read -p "Enter file name: " f
+        chmod u+r "$f"
+        echo "Read permission added"
+        ;;
+
+    3)
+        read -p "Enter file name: " f
+        chmod u+w "$f"
+        echo "Write permission added"
+        ;;
+
+    4)
+        read -p "Enter file name: " f
+        chmod u+x "$f"
+        echo "Execute permission added"
+        ;;
+
+    5)
+        read -p "Enter file name: " f
+        chmod u+rwx "$f"
+        echo "All permissions added"
+        ;;
+
+    6)
+        read -p "Enter file name: " f
+        read -p "Enter new owner name: " owner
+        sudo chown "$owner" "$f"
+        echo "Owner changed"
+        ;;
+
+    7)
+        exit
+        ;;
+
+    *)
+        echo "Invalid choice"
+        ;;
+
+    esac
+done
+
+=========================================
+
+------Process Creation, Termination and PIPE (IPC)
+
+
+
+#include <stdio.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd[2];
+    char msg[] = "Hello Parent";
+    char buffer[100];
+
+    pipe(fd);
+
+    if (fork() == 0)
+    {
+        // Child process
+        close(fd[0]);
+
+        printf("Child Process Created\n");
+
+        write(fd[1], msg, strlen(msg) + 1);
+
+        close(fd[1]);
+
+        printf("Child Process Terminated\n");
+    }
+    else
+    {
+        // Parent process
+        close(fd[1]);
+
+        read(fd[0], buffer, sizeof(buffer));
+
+        printf("Message received: %s\n", buffer);
+
+        close(fd[0]);
+
+        wait(NULL);
+
+        printf("Parent Process Terminated\n");
+    }
+
+    return 0;
+}
+
+=================================
+
+-----CPU Scheduling Algorithms
+
+
+#include <stdio.h>
+
+int main()
+{
+    int n, i, j, ch, tq;
+    int at[20], bt[20], rt[20], pr[20];
+    int ct[20], tat[20], wt[20], done[20];
+    int time, completed, min, pos;
+    float avgWT = 0, avgTAT = 0;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    printf("\n1. FCFS");
+    printf("\n2. SJF");
+    printf("\n3. SRTF");
+    printf("\n4. Round Robin");
+    printf("\n5. Priority Scheduling");
+
+    printf("\nEnter your choice: ");
+    scanf("%d", &ch);
+
+    if(n <= 0 || n > 20 || ch < 1 || ch > 5)
+    {
+        printf("Invalid input");
+        return 0;
+    }
+
+    for(i = 0; i < n; i++)
+    {
+        printf("\nEnter Arrival Time of P%d: ", i + 1);
+        scanf("%d", &at[i]);
+
+        printf("Enter Burst Time of P%d: ", i + 1);
+        scanf("%d", &bt[i]);
+
+        if(at[i] < 0 || bt[i] <= 0)
+        {
+            printf("Invalid input");
+            return 0;
+        }
+
+        rt[i] = bt[i];
+        done[i] = 0;
+    }
+
+    if(ch == 5)
+    {
+        for(i = 0; i < n; i++)
+        {
+            printf("Enter Priority of P%d: ", i + 1);
+            scanf("%d", &pr[i]);
+        }
+    }
+
+    if(ch == 4)
+    {
+        printf("Enter Time Quantum: ");
+        scanf("%d", &tq);
+
+        if(tq <= 0)
+        {
+            printf("Invalid time quantum");
+            return 0;
+        }
+    }
+
+    time = 0;
+    completed = 0;
+
+    // FCFS
+    if(ch == 1)
+    {
+        for(i = 0; i < n - 1; i++)
+        {
+            for(j = i + 1; j < n; j++)
+            {
+                if(at[i] > at[j])
+                {
+                    int temp;
+
+                    temp = at[i];
+                    at[i] = at[j];
+                    at[j] = temp;
+
+                    temp = bt[i];
+                    bt[i] = bt[j];
+                    bt[j] = temp;
+                }
+            }
+        }
+
+        for(i = 0; i < n; i++)
+        {
+            if(time < at[i])
+                time = at[i];
+
+            time = time + bt[i];
+
+            ct[i] = time;
+            tat[i] = ct[i] - at[i];
+            wt[i] = tat[i] - bt[i];
+        }
+    }
+
+    // SJF and Priority
+    else if(ch == 2 || ch == 5)
+    {
+        while(completed < n)
+        {
+            min = 9999;
+            pos = -1;
+
+            for(i = 0; i < n; i++)
+            {
+                if(done[i] == 0 && at[i] <= time)
+                {
+                    if(ch == 2 && bt[i] < min)
+                    {
+                        min = bt[i];
+                        pos = i;
+                    }
+
+                    if(ch == 5 && pr[i] < min)
+                    {
+                        min = pr[i];
+                        pos = i;
+                    }
+                }
+            }
+
+            if(pos == -1)
+            {
+                time++;
+            }
+            else
+            {
+                time = time + bt[pos];
+
+                ct[pos] = time;
+                tat[pos] = ct[pos] - at[pos];
+                wt[pos] = tat[pos] - bt[pos];
+
+                done[pos] = 1;
+                completed++;
+            }
+        }
+    }
+
+    // SRTF
+    else if(ch == 3)
+    {
+        while(completed < n)
+        {
+            min = 9999;
+            pos = -1;
+
+            for(i = 0; i < n; i++)
+            {
+                if(rt[i] > 0 && at[i] <= time)
+                {
+                    if(rt[i] < min)
+                    {
+                        min = rt[i];
+                        pos = i;
+                    }
+                }
+            }
+
+            if(pos == -1)
+            {
+                time++;
+            }
+            else
+            {
+                rt[pos]--;
+                time++;
+
+                if(rt[pos] == 0)
+                {
+                    ct[pos] = time;
+                    tat[pos] = ct[pos] - at[pos];
+                    wt[pos] = tat[pos] - bt[pos];
+
+                    completed++;
+                }
+            }
+        }
+    }
+
+    // Round Robin
+    else if(ch == 4)
+    {
+        int q[10000];
+        int front = 0, rear = 0;
+        int added[20] = {0};
+
+        while(completed < n)
+        {
+            for(i = 0; i < n; i++)
+            {
+                if(at[i] <= time && added[i] == 0)
+                {
+                    q[rear++] = i;
+                    added[i] = 1;
+                }
+            }
+
+            if(front == rear)
+            {
+                time++;
+                continue;
+            }
+
+            pos = q[front++];
+
+            if(rt[pos] > tq)
+            {
+                time = time + tq;
+                rt[pos] = rt[pos] - tq;
+            }
+            else
+            {
+                time = time + rt[pos];
+                rt[pos] = 0;
+
+                ct[pos] = time;
+                tat[pos] = ct[pos] - at[pos];
+                wt[pos] = tat[pos] - bt[pos];
+
+                completed++;
+            }
+
+            for(i = 0; i < n; i++)
+            {
+                if(at[i] <= time && added[i] == 0)
+                {
+                    q[rear++] = i;
+                    added[i] = 1;
+                }
+            }
+
+            if(rt[pos] > 0)
+            {
+                q[rear++] = pos;
+            }
+        }
+    }
+
+    // Display result
+    printf("\nProcess\tAT\tBT\tCT\tTAT\tWT\n");
+
+    for(i = 0; i < n; i++)
+    {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n",
+        i + 1, at[i], bt[i], ct[i], tat[i], wt[i]);
+
+        avgWT = avgWT + wt[i];
+        avgTAT = avgTAT + tat[i];
+    }
+
+    printf("\nAverage Waiting Time = %.2f", avgWT / n);
+    printf("\nAverage Turnaround Time = %.2f\n", avgTAT / n);
+
+    return 0;
+}
+=============================================================
+
+-----Process Synchronization – Reader Writer Problem
+
+
+
+#include <stdio.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
+pthread_mutex_t mutex;
+sem_t wrt;
+
+int readcount = 0;
+int data = 0;
+
+void *reader(void *arg)
+{
+    int id = *(int *)arg;
+
+    pthread_mutex_lock(&mutex);
+
+    readcount++;
+
+    if(readcount == 1)
+        sem_wait(&wrt);
+
+    pthread_mutex_unlock(&mutex);
+
+    printf("\nReader %d is reading data: %d", id, data);
+    sleep(1);
+
+    pthread_mutex_lock(&mutex);
+
+    readcount--;
+
+    if(readcount == 0)
+        sem_post(&wrt);
+
+    pthread_mutex_unlock(&mutex);
+
+    return NULL;
+}
+
+void *writer(void *arg)
+{
+    int id = *(int *)arg;
+
+    sem_wait(&wrt);
+
+    data++;
+
+    printf("\nWriter %d is writing data: %d", id, data);
+    sleep(1);
+
+    sem_post(&wrt);
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t r[20], w[20];
+    int rid[20], wid[20];
+    int nr, nw, i;
+
+    pthread_mutex_init(&mutex, NULL);
+    sem_init(&wrt, 0, 1);
+
+    printf("===== READER WRITER PROBLEM =====\n");
+
+    printf("Enter number of readers (maximum 20): ");
+    scanf("%d", &nr);
+
+    printf("Enter number of writers (maximum 20): ");
+    scanf("%d", &nw);
+
+    if(nr < 0 || nr > 20 || nw < 0 || nw > 20)
+    {
+        printf("Invalid number of threads");
+        return 0;
+    }
+
+    for(i = 0; i < nr; i++)
+    {
+        rid[i] = i + 1;
+        pthread_create(&r[i], NULL, reader, &rid[i]);
+    }
+
+    for(i = 0; i < nw; i++)
+    {
+        wid[i] = i + 1;
+        pthread_create(&w[i], NULL, writer, &wid[i]);
+    }
+
+    for(i = 0; i < nr; i++)
+        pthread_join(r[i], NULL);
+
+    for(i = 0; i < nw; i++)
+        pthread_join(w[i], NULL);
+
+    printf("\n\nFinal data value: %d\n", data);
+
+    pthread_mutex_destroy(&mutex);
+    sem_destroy(&wrt);
+
+    return 0;
+}
+===================================================
+----Banker’s Algorithm – Deadlock Avoidance
+
+
+#include <stdio.h>
+
+int main()
+{
+    int n, m, i, j, k;
+    int alloc[10][10], max[10][10], need[10][10];
+    int avail[10], work[10], finish[10];
+    int safe[10], count, found;
+    int choice, r, amount;
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    printf("Enter number of resources: ");
+    scanf("%d", &m);
+
+    if(n <= 0 || n > 10 || m <= 0 || m > 10)
+    {
+        printf("Invalid input");
+        return 0;
+    }
+
+    printf("\nEnter Allocation Matrix:\n");
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < m; j++)
+            scanf("%d", &alloc[i][j]);
+    }
+
+    printf("\nEnter Maximum Matrix:\n");
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < m; j++)
+            scanf("%d", &max[i][j]);
+    }
+
+    printf("\nEnter Available Resources:\n");
+    for(j = 0; j < m; j++)
+        scanf("%d", &avail[j]);
+
+    // Calculate Need Matrix
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < m; j++)
+        {
+            if(max[i][j] < alloc[i][j])
+            {
+                printf("Invalid Allocation or Maximum Matrix");
+                return 0;
+            }
+
+            need[i][j] = max[i][j] - alloc[i][j];
+        }
+    }
+
+    printf("\nNeed Matrix:\n");
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < m; j++)
+            printf("%d ", need[i][j]);
+
+        printf("\n");
+    }
+
+    // Repeat menu
+    while(1)
+    {
+        // Safety Algorithm
+        for(j = 0; j < m; j++)
+            work[j] = avail[j];
+
+        for(i = 0; i < n; i++)
+            finish[i] = 0;
+
+        count = 0;
+
+        while(count < n)
+        {
+            found = 0;
+
+            for(i = 0; i < n; i++)
+            {
+                if(finish[i] == 0)
+                {
+                    for(j = 0; j < m; j++)
+                    {
+                        if(need[i][j] > work[j])
+                            break;
+                    }
+
+                    if(j == m)
+                    {
+                        for(k = 0; k < m; k++)
+                            work[k] = work[k] + alloc[i][k];
+
+                        safe[count] = i;
+                        count++;
+                        finish[i] = 1;
+                        found = 1;
+                    }
+                }
+            }
+
+            if(found == 0)
+                break;
+        }
+
+        // Display current state
+        printf("\n-----------------------------");
+
+        printf("\nCurrent Available Resources: ");
+        for(j = 0; j < m; j++)
+            printf("%d ", avail[j]);
+
+        if(count == n)
+        {
+            printf("\nSystem is in SAFE state.");
+            printf("\nSafe Sequence: ");
+
+            for(i = 0; i < n; i++)
+                printf("P%d ", safe[i] + 1);
+        }
+        else
+        {
+            printf("\nSystem is NOT in SAFE state.");
+            printf("\nNo safe sequence exists.");
+        }
+
+        // Menu
+        printf("\n\n1. Increase Available Resources");
+        printf("\n2. Decrease Available Resources");
+        printf("\n3. Exit");
+
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        if(choice == 1)
+        {
+            printf("Enter resource number (1 to %d): ", m);
+            scanf("%d", &r);
+
+            printf("Enter amount to increase: ");
+            scanf("%d", &amount);
+
+            if(r >= 1 && r <= m && amount > 0)
+            {
+                avail[r - 1] = avail[r - 1] + amount;
+                printf("\nResources increased successfully.");
+            }
+            else
+            {
+                printf("\nInvalid input.");
+            }
+        }
+        else if(choice == 2)
+        {
+            printf("Enter resource number (1 to %d): ", m);
+            scanf("%d", &r);
+
+            printf("Enter amount to decrease: ");
+            scanf("%d", &amount);
+
+            if(r >= 1 && r <= m && amount > 0 &&
+               amount <= avail[r - 1])
+            {
+                avail[r - 1] = avail[r - 1] - amount;
+                printf("\nResources decreased successfully.");
+            }
+            else
+            {
+                printf("\nInvalid input. Not enough available resources.");
+            }
+        }
+        else if(choice == 3)
+        {
+            printf("\nExiting program...");
+            break;
+        }
+        else
+        {
+            printf("\nInvalid choice.");
+        }
+    }
+
+    return 0;
+}
+========================================
+-------Virtual Memory and Page Replacement Algorithms.
+
+
+
+#include <stdio.h>
+
+int main()
+{
+    int pages[50], frames[10];
+    int n, f, i, j, k;
+    int choice, faults, hit;
+    int pos, oldest, farthest, next;
+
+    printf("===== PAGE REPLACEMENT ALGORITHMS =====\n");
+
+    printf("Enter number of pages: ");
+    scanf("%d", &n);
+
+    printf("Enter page reference string:\n");
+    for(i = 0; i < n; i++)
+        scanf("%d", &pages[i]);
+
+    printf("Enter number of frames: ");
+    scanf("%d", &f);
+
+    if(n <= 0 || n > 50 || f <= 0 || f > 10)
+    {
+        printf("Invalid input");
+        return 0;
+    }
+
+    printf("\n1. FIFO");
+    printf("\n2. LRU");
+    printf("\n3. Optimal");
+
+    printf("\nEnter your choice: ");
+    scanf("%d", &choice);
+
+    if(choice < 1 || choice > 3)
+    {
+        printf("Invalid choice");
+        return 0;
+    }
+
+    for(i = 0; i < f; i++)
+        frames[i] = -1;
+
+    faults = 0;
+    pos = 0;
+
+    printf("\nPage\tFrames\t\tStatus\n");
+
+    for(i = 0; i < n; i++)
+    {
+        hit = 0;
+
+        // Check whether page is already present
+        for(j = 0; j < f; j++)
+        {
+            if(frames[j] == pages[i])
+            {
+                hit = 1;
+                break;
+            }
+        }
+
+        if(hit == 0)
+        {
+            faults++;
+
+            // Find an empty frame
+            for(j = 0; j < f; j++)
+            {
+                if(frames[j] == -1)
+                    break;
+            }
+
+            if(j < f)
+            {
+                frames[j] = pages[i];
+
+                if(choice == 1)
+                    pos = (j + 1) % f;
+            }
+            else
+            {
+                if(choice == 1)
+                {
+                    // FIFO
+                    frames[pos] = pages[i];
+                    pos = (pos + 1) % f;
+                }
+                else if(choice == 2)
+                {
+                    // LRU
+                    oldest = -1;
+
+                    for(j = 0; j < f; j++)
+                    {
+                        for(k = i - 1; k >= 0; k--)
+                        {
+                            if(frames[j] == pages[k])
+                                break;
+                        }
+
+                        if(k > oldest)
+                        {
+                            oldest = k;
+                            pos = j;
+                        }
+                    }
+
+                    frames[pos] = pages[i];
+                }
+                else if(choice == 3)
+                {
+                    // Optimal
+                    farthest = -1;
+
+                    for(j = 0; j < f; j++)
+                    {
+                        for(k = i + 1; k < n; k++)
+                        {
+                            if(frames[j] == pages[k])
+                                break;
+                        }
+
+                        if(k > farthest)
+                        {
+                            farthest = k;
+                            pos = j;
+                        }
+                    }
+
+                    frames[pos] = pages[i];
+                }
+            }
+        }
+
+        printf("%d\t", pages[i]);
+
+        for(j = 0; j < f; j++)
+        {
+            if(frames[j] == -1)
+                printf("- ");
+            else
+                printf("%d ", frames[j]);
+        }
+
+        if(hit == 1)
+            printf("\tHIT");
+        else
+            printf("\tPAGE FAULT");
+
+        printf("\n");
+    }
+
+    printf("\nTotal Page Faults = %d\n", faults);
+    printf("Total Page Hits = %d\n", n - faults);
+
+    return 0;
+}
+=================================================
+-----------Simple File System Using Inodes.
+
+
+
+#include <stdio.h>
+#include <string.h>
+
+struct inode
+{
+    char name[20];
+    char data[100];
+    int size;
+    int used;
+};
+
+int main()
+{
+    struct inode file[10];
+    int i, j, ch, pos, pointer;
+    char name[20], data[100];
+
+    for(i = 0; i < 10; i++)
+        file[i].used = 0;
+
+    while(1)
+    {
+        printf("\n\n===== SIMPLE FILE SYSTEM =====");
+        printf("\n1. Create File");
+        printf("\n2. Write File");
+        printf("\n3. Append File");
+        printf("\n4. Read File");
+        printf("\n5. Truncate File");
+        printf("\n6. Reposition File Pointer");
+        printf("\n7. Delete File");
+        printf("\n8. Display Files");
+        printf("\n9. Exit");
+
+        printf("\nEnter choice: ");
+        scanf("%d", &ch);
+
+        if(ch == 1)
+        {
+            printf("Enter file name: ");
+            scanf("%19s", name);
+
+            pos = -1;
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1 &&
+                   strcmp(file[i].name, name) == 0)
+                {
+                    pos = -2;
+                    break;
+                }
+
+                if(file[i].used == 0 && pos == -1)
+                    pos = i;
+            }
+
+            if(pos >= 0)
+            {
+                strcpy(file[pos].name, name);
+                file[pos].data[0] = '\0';
+                file[pos].size = 0;
+                file[pos].used = 1;
+
+                printf("File created.");
+            }
+            else
+                printf("File already exists or storage is full.");
+        }
+
+        else if(ch == 2 || ch == 3)
+        {
+            printf("Enter file name: ");
+            scanf("%19s", name);
+
+            pos = -1;
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1 &&
+                   strcmp(file[i].name, name) == 0)
+                {
+                    pos = i;
+                    break;
+                }
+            }
+
+            if(pos != -1)
+            {
+                printf("Enter content: ");
+                scanf(" %99[^\n]", data);
+
+                if(ch == 2)
+                {
+                    strcpy(file[pos].data, data);
+                    printf("File written.");
+                }
+                else
+                {
+                    if(file[pos].size + strlen(data) < 100)
+                    {
+                        strcat(file[pos].data, data);
+                        printf("Content appended.");
+                    }
+                    else
+                        printf("File size limit exceeded.");
+                }
+
+                file[pos].size = strlen(file[pos].data);
+            }
+            else
+                printf("File not found.");
+        }
+
+        else if(ch == 4)
+        {
+            printf("Enter file name: ");
+            scanf("%19s", name);
+
+            pos = -1;
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1 &&
+                   strcmp(file[i].name, name) == 0)
+                {
+                    pos = i;
+                    break;
+                }
+            }
+
+            if(pos != -1)
+            {
+                printf("File content: %s", file[pos].data);
+                printf("\nFile size: %d bytes", file[pos].size);
+            }
+            else
+                printf("File not found.");
+        }
+
+        else if(ch == 5)
+        {
+            printf("Enter file name: ");
+            scanf("%19s", name);
+
+            pos = -1;
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1 &&
+                   strcmp(file[i].name, name) == 0)
+                {
+                    pos = i;
+                    break;
+                }
+            }
+
+            if(pos != -1)
+            {
+                file[pos].data[0] = '\0';
+                file[pos].size = 0;
+
+                printf("File truncated successfully.");
+            }
+            else
+                printf("File not found.");
+        }
+
+        else if(ch == 6)
+        {
+            printf("Enter file name: ");
+            scanf("%19s", name);
+
+            pos = -1;
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1 &&
+                   strcmp(file[i].name, name) == 0)
+                {
+                    pos = i;
+                    break;
+                }
+            }
+
+            if(pos != -1)
+            {
+                printf("Enter position (0 to %d): ", file[pos].size);
+                scanf("%d", &pointer);
+
+                if(pointer >= 0 && pointer <= file[pos].size)
+                    printf("File pointer moved to position %d.", pointer);
+                else
+                    printf("Invalid position.");
+            }
+            else
+                printf("File not found.");
+        }
+
+        else if(ch == 7)
+        {
+            printf("Enter file name: ");
+            scanf("%19s", name);
+
+            pos = -1;
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1 &&
+                   strcmp(file[i].name, name) == 0)
+                {
+                    pos = i;
+                    break;
+                }
+            }
+
+            if(pos != -1)
+            {
+                file[pos].used = 0;
+                printf("File deleted.");
+            }
+            else
+                printf("File not found.");
+        }
+
+        else if(ch == 8)
+        {
+            printf("\nFiles in system:\n");
+
+            for(i = 0; i < 10; i++)
+            {
+                if(file[i].used == 1)
+                {
+                    printf("%s  Size: %d bytes\n",
+                           file[i].name, file[i].size);
+                }
+            }
+        }
+
+        else if(ch == 9)
+        {
+            printf("Exiting...");
+            break;
+        }
+
+        else
+            printf("Invalid choice.");
+    }
+
+    return 0;
+}
